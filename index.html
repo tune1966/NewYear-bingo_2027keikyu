@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="KK01 品川〜KK35 京急線の35駅から好きな24駅を選んで並べる、新年会用のビンゴシートです。">
-  <meta property="og:title" content="新年会ビンゴ2027　京急駅名標(KK01〜KK35)">
-  <meta property="og:description" content="35駅から好きな24駅を選んで作戦を練ろう！中央は「ゴールの横浜ターミナル」">
+  <meta name="description" content="KK01 品川〜KK36 京急線の36駅から好きな24駅を選んで並べる、新年会用のビンゴシートです。">
+  <meta property="og:title" content="新年会ビンゴ2027　京急駅名標(KK01〜KK36)">
+  <meta property="og:description" content="36駅から好きな24駅を選んで作戦を練ろう！中央は「ゴールの横浜ターミナル」">
   <meta property="og:type" content="website">
-  <title>新年会ビンゴ2027　京急駅名標(KK01〜KK35)</title>
+  <title>新年会ビンゴ2027　京急駅名標(KK01〜KK36)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans JP -->
@@ -111,7 +111,7 @@
         <div>
           <h1 class="text-base sm:text-lg font-black tracking-wide leading-tight flex items-center gap-1.5">
             <span>京急ビンゴ</span>
-            <span class="text-[11px] font-bold bg-[#e60012] text-white px-1.5 py-0.5 rounded">KK01〜35</span>
+            <span class="text-[11px] font-bold bg-[#e60012] text-white px-1.5 py-0.5 rounded">KK01〜36</span>
           </h1>
           <p class="text-[10px] text-slate-300 leading-tight">同級生新年会・手作りデジタル駅名標シート</p>
         </div>
@@ -211,14 +211,14 @@
         </button>
       </div>
 
-      <!-- 編集モード用：35駅ピッカーパネル -->
+      <!-- 編集モード用：36駅ピッカーパネル -->
       <div id="station-picker-panel" class="bg-[#08172b] rounded-2xl p-3 border border-slate-700 shadow-inner mt-3">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#00a7e1] inline-block"></span>
-            京急 駅リスト（KK01〜KK35）
+            京急 駅リスト（KK01〜KK36）
           </h2>
-          <span class="text-[11px] text-slate-400">残り <strong id="unused-count" class="text-sky-300">35</strong> 駅</span>
+          <span class="text-[11px] text-slate-400">残り <strong id="unused-count" class="text-sky-300">36</strong> 駅</span>
         </div>
 
         <!-- 選択中マスの操作バー（配置済みマス選択時に表示） -->
@@ -234,9 +234,9 @@
           </div>
         </div>
 
-        <!-- 35駅ボタングリッド -->
+        <!-- 36駅ボタングリッド -->
         <div id="station-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 max-h-64 overflow-y-auto pr-1">
-          <!-- JSで35駅ボタンを生成 -->
+          <!-- JSで36駅ボタンを生成 -->
         </div>
       </div>
 
@@ -267,7 +267,7 @@
             抽選スタート！
           </div>
           <div id="roulette-sub" class="text-[11px] text-slate-300 mt-1.5 font-medium">
-            残り <strong id="roulette-remaining" class="text-sky-300 text-sm">35</strong> / 35 駅
+            残り <strong id="roulette-remaining" class="text-sky-300 text-sm">36</strong> / 36 駅
           </div>
         </div>
 
@@ -289,7 +289,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#e60012] inline-block"></span>
-            抽選済みの駅（<span id="drawn-count">0</span> / 35）
+            抽選済みの駅（<span id="drawn-count">0</span> / 36）
           </h2>
 
           <!-- 並び替え切替 -->
@@ -332,7 +332,7 @@
 
   <script>
     /* =========================================================
-       1. 定数・マスターデータ（京急 35駅）
+       1. 定数・マスターデータ（京急 36駅）
     ========================================================== */
     const STATIONS = [
       { id: '01', code: 'KK01', name: '品川' },
@@ -933,7 +933,7 @@
       if (state.drawnOrder.length === 0) return;
       openModal(
         '抽選履歴のリセット',
-        'これまでの抽選結果をすべてリセットし、全35駅からやり直しますか？',
+        'これまでの抽選結果をすべてリセットし、全36駅からやり直しますか？',
         () => {
           state.drawnOrder = [];
           saveState();
