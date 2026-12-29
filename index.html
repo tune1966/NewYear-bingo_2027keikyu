@@ -848,7 +848,7 @@
       return { reachCount, bingoCount, reachCells, bingoCells };
     }
 
-     /* =========================================================
+    /* =========================================================
        6. 路線図SVG描画（品川〜横浜 均等間隔・当選駅リアルタイム連動）
     ========================================================== */
     function renderRouteMap() {
@@ -953,7 +953,7 @@
         </g>
       `;
 
-      // 3. 本線駅（フォントサイズを約2倍に拡大：主要駅20 / 通常駅17）
+      // 3. 本線駅（分岐駅相当：KK01 / KK11 / KK20 はサイズ20・太字、その他通常駅はサイズ17）
       let stationsSvg = '';
 
       TRUNK_CODES.forEach((code) => {
@@ -970,7 +970,7 @@
 
         const dispName = labelOf(code);
         const chars = dispName.split('');
-        const isMajor = ['KK01', 'KK11', 'KK20', 'KK36'].includes(code);
+        const isMajor = ['KK01', 'KK11', 'KK20'].includes(code);
         const fontSize = isMajor ? 20 : 17;
         const charStep = isMajor ? 21 : 18;
         const startY = TRUNK_Y - 22 - (chars.length - 1) * charStep;
@@ -1019,7 +1019,7 @@
         </g>
       `;
 
-      // 4. 空港線駅（KK12〜KK17）
+      // 4. 空港線駅（KK12〜KK17・縦書き）
       Object.keys(airportCoords).forEach((code) => {
         const st = STATION_MAP[code];
         const pt = airportCoords[code];
@@ -1052,7 +1052,7 @@
         `;
       });
 
-      // 5. 大師線駅（KK21〜KK26）
+      // 5. 大師線駅（KK21〜KK26・縦書きに統一）
       Object.keys(daishiCoords).forEach((code) => {
         const st = STATION_MAP[code];
         const pt = daishiCoords[code];
@@ -1063,12 +1063,18 @@
         const nodeStroke = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#38bdf8');
         const nameFill = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#e2e8f0');
 
+        const chars = st.name.split('');
+        let nameSvg = '';
+        chars.forEach((ch, idx) => {
+          nameSvg += `<text x="${pt.x}" y="${pt.y + 22 + idx * 15}" text-anchor="middle" fill="${nameFill}" font-size="14" font-weight="${isDrawn || isLatest ? '900' : '700'}">${ch}</text>`;
+        });
+
         stationsSvg += `
           <g>
             ${isLatest ? `<circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="none" stroke="#fde047" stroke-width="2.5" class="map-pulse-ring"/>` : ''}
             <circle cx="${pt.x}" cy="${pt.y}" r="${isLatest ? 6.5 : 4.8}" fill="${nodeFill}" stroke="${nodeStroke}" stroke-width="${isLatest ? 2.2 : 1.5}"/>
             <text x="${pt.x}" y="${pt.y - 10}" text-anchor="middle" fill="${isLatest ? '#fde047' : '#7dd3fc'}" font-size="10" font-weight="800">${st.id}</text>
-            <text x="${pt.x}" y="${pt.y + 22}" text-anchor="middle" fill="${nameFill}" font-size="14" font-weight="${isDrawn || isLatest ? '900' : '700'}">${st.name}</text>
+            ${nameSvg}
           </g>
         `;
       });
