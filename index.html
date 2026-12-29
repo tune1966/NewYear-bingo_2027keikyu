@@ -972,8 +972,8 @@
         const dispName = labelOf(code);
         const chars = dispName.split('');
         const isMajor = ['KK01', 'KK11', 'KK20', 'KK36'].includes(code);
-        const fontSize = isMajor ? 10.5 : 9;
-        const charStep = isMajor ? 11.5 : 10;
+        const fontSize = isMajor ? 12 : 10;
+        const charStep = isMajor ? 12.5 : 11;
         const startY = TRUNK_Y - 14 - (chars.length - 1) * charStep;
 
         let nameCharsSvg = '';
