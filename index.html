@@ -848,7 +848,7 @@
       return { reachCount, bingoCount, reachCells, bingoCells };
     }
 
-    /* =========================================================
+     /* =========================================================
        6. 路線図SVG描画（品川〜横浜 均等間隔・当選駅リアルタイム連動）
     ========================================================== */
     function renderRouteMap() {
@@ -860,17 +860,17 @@
         ? state.drawnOrder[state.drawnOrder.length - 1]
         : null;
 
-      // 品川(KK01)〜神奈川(KK36)の24駅を完全均等間隔で配置（viewBox: 0 0 1040 490）
-      const TRUNK_Y = 178;
+      // 駅名拡大に合わせて縦方向の余白を広げた viewBox（viewBox: 0 0 1120 620）
+      const TRUNK_Y = 265;
       const TRUNK_CODES = [
         'KK01', 'KK02', 'KK03', 'KK04', 'KK05', 'KK06', 'KK07', 'KK08',
         'KK09', 'KK10', 'KK11', 'KK18', 'KK19', 'KK20', 'KK27', 'KK28',
         'KK29', 'KK30', 'KK31', 'KK32', 'KK33', 'KK34', 'KK35', 'KK36'
       ];
 
-      const START_X = 42;
-      const END_X = 962;
-      const STEP_X = (END_X - START_X) / (TRUNK_CODES.length - 1); // 24駅で23区間 → 完全均等ピッチ（40.0px）
+      const START_X = 48;
+      const END_X = 1028;
+      const STEP_X = (END_X - START_X) / (TRUNK_CODES.length - 1); // 24駅で23区間 → 完全均等ピッチ
 
       const trunkCoords = {};
       TRUNK_CODES.forEach((code, i) => {
@@ -882,79 +882,78 @@
 
       // 空港線分岐（KK11京急蒲田から下へ折れ、KK12〜KK17へ）
       const airportCoords = {
-        'KK12': { x: trunkCoords['KK11'].x, y: 406 },
-        'KK13': { x: trunkCoords['KK11'].x + 42, y: 406 },
-        'KK14': { x: trunkCoords['KK11'].x + 84, y: 406 },
-        'KK15': { x: trunkCoords['KK11'].x + 126, y: 406 },
-        'KK16': { x: trunkCoords['KK11'].x + 174, y: 406 },
-        'KK17': { x: trunkCoords['KK11'].x + 236, y: 406 }
+        'KK12': { x: trunkCoords['KK11'].x, y: 475 },
+        'KK13': { x: trunkCoords['KK11'].x + 48, y: 475 },
+        'KK14': { x: trunkCoords['KK11'].x + 96, y: 475 },
+        'KK15': { x: trunkCoords['KK11'].x + 144, y: 475 },
+        'KK16': { x: trunkCoords['KK11'].x + 196, y: 475 },
+        'KK17': { x: trunkCoords['KK11'].x + 256, y: 475 }
       };
 
       // 大師線分岐（KK20京急川崎から右下へ折れ、KK21〜KK26へ）
       const daishiCoords = {
-        'KK21': { x: trunkCoords['KK20'].x + 24, y: 268 },
-        'KK22': { x: trunkCoords['KK20'].x + 64, y: 268 },
-        'KK23': { x: trunkCoords['KK20'].x + 104, y: 268 },
-        'KK24': { x: trunkCoords['KK20'].x + 144, y: 268 },
-        'KK25': { x: trunkCoords['KK20'].x + 184, y: 268 },
-        'KK26': { x: trunkCoords['KK20'].x + 224, y: 268 }
+        'KK21': { x: trunkCoords['KK20'].x + 26, y: 345 },
+        'KK22': { x: trunkCoords['KK20'].x + 68, y: 345 },
+        'KK23': { x: trunkCoords['KK20'].x + 110, y: 345 },
+        'KK24': { x: trunkCoords['KK20'].x + 152, y: 345 },
+        'KK25': { x: trunkCoords['KK20'].x + 194, y: 345 },
+        'KK26': { x: trunkCoords['KK20'].x + 236, y: 345 }
       };
 
-      // 均等間隔なので駅名を全駅フル表記でも重なりにくい
       const shortNames = {
-        'KK16': '羽田空港第3',
-        'KK17': '羽田第1・第2'
+        'KK16': '羽田第3',
+        'KK17': '羽田1・2'
       };
       const labelOf = (code) => shortNames[code] || STATION_MAP[code].name;
 
-      // 1. 路線ライン（マルチカラー帯＋オレンジ空港線＋水色大師線）
+      // 1. 路線ライン（快特＝緑、特急＝赤、急行＝青＋空港線・大師線）
       let linesSvg = '';
 
-      // 本線：3本のカラーライン（赤・水色・青）を品川〜横浜まで平行描画
-      const lineOffsets = [-4.5, 0, 4.5];
-      const lineColors = ['#e60012', '#00a7e1', '#1d4ed8'];
+      // 本線：3本の優等カラーライン（快特：緑 / 特急：赤 / 急行：青）
+      const lineOffsets = [-5, 0, 5];
+      const lineColors = ['#009944', '#e60012', '#0068b7'];
       lineOffsets.forEach((dy, idx) => {
-        linesSvg += `<line x1="${START_X}" y1="${TRUNK_Y + dy}" x2="${goalCoord.x}" y2="${TRUNK_Y + dy}" stroke="${lineColors[idx]}" stroke-width="2.6" stroke-linecap="round"/>`;
+        linesSvg += `<line x1="${START_X}" y1="${TRUNK_Y + dy}" x2="${goalCoord.x}" y2="${TRUNK_Y + dy}" stroke="${lineColors[idx]}" stroke-width="3.2" stroke-linecap="round"/>`;
       });
 
       // 空港線：KK11京急蒲田から下へ降りてKK12〜KK17へ
-      const airPath = `M ${trunkCoords['KK11'].x} ${TRUNK_Y + 4} L ${trunkCoords['KK11'].x} 380 Q ${trunkCoords['KK11'].x} 406 ${airportCoords['KK12'].x + 14} 406 L ${airportCoords['KK17'].x} 406`;
-      linesSvg += `<path d="${airPath}" fill="none" stroke="#f97316" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-      linesSvg += `<path d="${airPath}" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>`;
+      const airPath = `M ${trunkCoords['KK11'].x} ${TRUNK_Y + 5} L ${trunkCoords['KK11'].x} 450 Q ${trunkCoords['KK11'].x} 475 ${airportCoords['KK12'].x + 14} 475 L ${airportCoords['KK17'].x} 475`;
+      linesSvg += `<path d="${airPath}" fill="none" stroke="#f97316" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+      linesSvg += `<path d="${airPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>`;
 
       // 大師線：KK20京急川崎から分岐してKK21〜KK26へ
-      const daiPath = `M ${trunkCoords['KK20'].x + 6} ${TRUNK_Y + 4} L ${trunkCoords['KK20'].x + 6} 250 Q ${trunkCoords['KK20'].x + 6} 268 ${daishiCoords['KK21'].x} 268 L ${daishiCoords['KK26'].x} 268`;
-      linesSvg += `<path d="${daiPath}" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const daiPath = `M ${trunkCoords['KK20'].x + 6} ${TRUNK_Y + 5} L ${trunkCoords['KK20'].x + 6} 325 Q ${trunkCoords['KK20'].x + 6} 345 ${daishiCoords['KK21'].x} 345 L ${daishiCoords['KK26'].x} 345`;
+      linesSvg += `<path d="${daiPath}" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
 
       // 2. 路線図左下の凡例・路線ガイドエリア
       let legendSvg = `
-        <g transform="translate(36, 250)">
-          <rect x="0" y="0" width="390" height="218" rx="10" fill="#0b1829" stroke="#1e293b" stroke-width="1.2"/>
-          <text x="14" y="22" fill="#94a3b8" font-size="10.5" font-weight="900">KEIKYU ROUTE LEGEND / 路線種別</text>
+        <g transform="translate(36, 332)">
+          <rect x="0" y="0" width="420" height="260" rx="12" fill="#0b1829" stroke="#1e293b" stroke-width="1.2"/>
+          <text x="16" y="26" fill="#94a3b8" font-size="12" font-weight="900">KEIKYU ROUTE LEGEND / 優等種別カラー</text>
 
-          <line x1="14" y1="42" x2="40" y2="42" stroke="#e60012" stroke-width="3.5" stroke-linecap="round"/>
-          <text x="48" y="46" fill="#e2e8f0" font-size="10" font-weight="700">快特 / エアポート快特</text>
+          <line x1="16" y1="50" x2="46" y2="50" stroke="#009944" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="56" y="55" fill="#86efac" font-size="12" font-weight="800">快特（緑）</text>
 
-          <line x1="14" y1="64" x2="40" y2="64" stroke="#00a7e1" stroke-width="3.5" stroke-linecap="round"/>
-          <text x="48" y="68" fill="#e2e8f0" font-size="10" font-weight="700">特急 / エアポート急行</text>
+          <line x1="16" y1="78" x2="46" y2="78" stroke="#e60012" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="56" y="83" fill="#fca5a5" font-size="12" font-weight="800">特急（赤）</text>
 
-          <line x1="14" y1="86" x2="40" y2="86" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round"/>
-          <text x="48" y="90" fill="#e2e8f0" font-size="10" font-weight="700">普通（Local）</text>
+          <line x1="16" y1="106" x2="46" y2="106" stroke="#0068b7" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="56" y="111" fill="#93c5fd" font-size="12" font-weight="800">急行（青）</text>
 
-          <line x1="14" y1="108" x2="40" y2="108" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
-          <text x="48" y="112" fill="#fdba74" font-size="10" font-weight="700">空港線（KK12〜KK17 羽田空港方面）</text>
+          <line x1="16" y1="134" x2="46" y2="134" stroke="#f97316" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="56" y="139" fill="#fdba74" font-size="11.5" font-weight="700">空港線（KK12〜KK17 羽田空港方面）</text>
 
-          <line x1="14" y1="130" x2="40" y2="130" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-          <text x="48" y="134" fill="#7dd3fc" font-size="10" font-weight="700">大師線（KK21〜KK26 小島新田方面）</text>
+          <line x1="16" y1="162" x2="46" y2="162" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+          <text x="56" y="167" fill="#7dd3fc" font-size="11.5" font-weight="700">大師線（KK21〜KK26 小島新田方面）</text>
 
-          <rect x="14" y="150" width="362" height="54" rx="8" fill="#0f213a" stroke="#334155" stroke-width="1"/>
-          <text x="26" y="171" fill="#94a3b8" font-size="9.5" font-weight="700">CURRENT STATUS / 抽選状況（本線 ${Math.round(STEP_X)}px 均等間隔）</text>
-          <text x="26" y="191" fill="#ffffff" font-size="13" font-weight="900">当選: ${drawnSet.size} / 36 駅</text>
-          <text x="175" y="191" fill="#fde047" font-size="11.5" font-weight="900">${latestCode ? '最新: ' + latestCode + ' ' + STATION_MAP[latestCode].name : '未抽選'}</text>
+          <rect x="16" y="186" width="388" height="58" rx="8" fill="#0f213a" stroke="#334155" stroke-width="1"/>
+          <text x="28" y="208" fill="#94a3b8" font-size="10.5" font-weight="700">CURRENT STATUS / 抽選状況（本線 ${Math.round(STEP_X)}px 均等間隔）</text>
+          <text x="28" y="231" fill="#ffffff" font-size="14" font-weight="900">当選: ${drawnSet.size} / 36 駅</text>
+          <text x="185" y="231" fill="#fde047" font-size="13" font-weight="900">${latestCode ? '最新: ' + latestCode + ' ' + STATION_MAP[latestCode].name : '未抽選'}</text>
         </g>
       `;
 
-      // 3. 本線駅（均等間隔で配置：上側に縦書き駅名、下側に駅番号丸バッジ）
+      // 3. 本線駅（フォントサイズを約2倍に拡大：主要駅20 / 通常駅17）
       let stationsSvg = '';
 
       TRUNK_CODES.forEach((code) => {
@@ -972,35 +971,35 @@
         const dispName = labelOf(code);
         const chars = dispName.split('');
         const isMajor = ['KK01', 'KK11', 'KK20', 'KK36'].includes(code);
-        const fontSize = isMajor ? 10.5 : 9;
-        const charStep = isMajor ? 11.5 : 10;
-        const startY = TRUNK_Y - 14 - (chars.length - 1) * charStep;
+        const fontSize = isMajor ? 20 : 17;
+        const charStep = isMajor ? 21 : 18;
+        const startY = TRUNK_Y - 22 - (chars.length - 1) * charStep;
 
         let nameCharsSvg = '';
         chars.forEach((ch, idx) => {
           const cy = startY + idx * charStep;
-          const fill = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : (isMajor ? '#e2e8f0' : '#94a3b8'));
-          const weight = (isLatest || isDrawn || isMajor) ? '900' : '600';
+          const fill = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : (isMajor ? '#f1f5f9' : '#cbd5e1'));
+          const weight = (isLatest || isDrawn || isMajor) ? '900' : '700';
           nameCharsSvg += `<text x="${pt.x}" y="${cy}" text-anchor="middle" fill="${fill}" font-size="${fontSize}" font-weight="${weight}">${ch}</text>`;
         });
 
         let pulseSvg = '';
         if (isLatest) {
           pulseSvg = `
-            <circle cx="${pt.x}" cy="${pt.y}" r="8" fill="none" stroke="#fde047" stroke-width="2.5" class="map-pulse-ring"/>
-            <path d="M ${pt.x - 5} ${startY - 16} L ${pt.x + 5} ${startY - 16} L ${pt.x} ${startY - 8} Z" fill="#fde047"/>
+            <circle cx="${pt.x}" cy="${pt.y}" r="9" fill="none" stroke="#fde047" stroke-width="2.5" class="map-pulse-ring"/>
+            <path d="M ${pt.x - 6} ${startY - 24} L ${pt.x + 6} ${startY - 24} L ${pt.x} ${startY - 13} Z" fill="#fde047"/>
           `;
         }
 
-        const numBadgeY = TRUNK_Y + 18;
+        const numBadgeY = TRUNK_Y + 24;
 
         stationsSvg += `
           <g>
             ${nameCharsSvg}
             ${pulseSvg}
-            <circle cx="${pt.x}" cy="${pt.y}" r="${isLatest ? 6.5 : 4.8}" fill="${nodeFill}" stroke="${nodeStroke}" stroke-width="${isLatest ? 2.4 : 1.6}"/>
-            <circle cx="${pt.x}" cy="${numBadgeY}" r="8" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1.2"/>
-            <text x="${pt.x}" y="${numBadgeY + 3}" text-anchor="middle" fill="${badgeText}" font-size="7.8" font-weight="900">${st.id}</text>
+            <circle cx="${pt.x}" cy="${pt.y}" r="${isLatest ? 7 : 5.2}" fill="${nodeFill}" stroke="${nodeStroke}" stroke-width="${isLatest ? 2.5 : 1.8}"/>
+            <circle cx="${pt.x}" cy="${numBadgeY}" r="10" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1.4"/>
+            <text x="${pt.x}" y="${numBadgeY + 3.5}" text-anchor="middle" fill="${badgeText}" font-size="9.5" font-weight="900">${st.id}</text>
           </g>
         `;
       });
@@ -1009,14 +1008,14 @@
       const goalChars = '横浜'.split('');
       let goalCharsSvg = '';
       goalChars.forEach((ch, idx) => {
-        goalCharsSvg += `<text x="${goalCoord.x}" y="${TRUNK_Y - 26 + idx * 12}" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">${ch}</text>`;
+        goalCharsSvg += `<text x="${goalCoord.x}" y="${TRUNK_Y - 46 + idx * 22}" text-anchor="middle" fill="#fde047" font-size="21" font-weight="900">${ch}</text>`;
       });
       stationsSvg += `
         <g>
           ${goalCharsSvg}
-          <circle cx="${goalCoord.x}" cy="${goalCoord.y}" r="7" fill="#e60012" stroke="#fde047" stroke-width="2.5"/>
-          <rect x="${goalCoord.x - 15}" y="${TRUNK_Y + 10}" width="30" height="14" rx="4" fill="#e60012" stroke="#fde047" stroke-width="1.2"/>
-          <text x="${goalCoord.x}" y="${TRUNK_Y + 20}" text-anchor="middle" fill="#fde047" font-size="7.5" font-weight="900">GOAL</text>
+          <circle cx="${goalCoord.x}" cy="${goalCoord.y}" r="7.5" fill="#e60012" stroke="#fde047" stroke-width="2.5"/>
+          <rect x="${goalCoord.x - 19}" y="${TRUNK_Y + 14}" width="38" height="18" rx="5" fill="#e60012" stroke="#fde047" stroke-width="1.4"/>
+          <text x="${goalCoord.x}" y="${TRUNK_Y + 26.5}" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="900">GOAL</text>
         </g>
       `;
 
@@ -1029,25 +1028,25 @@
 
         const nodeFill = isLatest ? '#e60012' : (isDrawn ? '#10b981' : '#0d2340');
         const nodeStroke = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#f97316');
-        const nameFill = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#cbd5e1');
+        const nameFill = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#e2e8f0');
 
         const dispName = labelOf(code);
         const chars = dispName.split('');
         let nameSvg = '';
         chars.forEach((ch, idx) => {
-          nameSvg += `<text x="${pt.x}" y="${pt.y + 18 + idx * 9.5}" text-anchor="middle" fill="${nameFill}" font-size="8.5" font-weight="${isDrawn || isLatest ? '900' : '600'}">${ch}</text>`;
+          nameSvg += `<text x="${pt.x}" y="${pt.y + 25 + idx * 15}" text-anchor="middle" fill="${nameFill}" font-size="14" font-weight="${isDrawn || isLatest ? '900' : '700'}">${ch}</text>`;
         });
 
         let pulseSvg = '';
         if (isLatest) {
-          pulseSvg = `<circle cx="${pt.x}" cy="${pt.y}" r="8" fill="none" stroke="#fde047" stroke-width="2.5" class="map-pulse-ring"/>`;
+          pulseSvg = `<circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="none" stroke="#fde047" stroke-width="2.5" class="map-pulse-ring"/>`;
         }
 
         stationsSvg += `
           <g>
             ${pulseSvg}
-            <circle cx="${pt.x}" cy="${pt.y}" r="${isLatest ? 6.5 : 4.8}" fill="${nodeFill}" stroke="${nodeStroke}" stroke-width="${isLatest ? 2.4 : 1.6}"/>
-            <text x="${pt.x}" y="${pt.y - 9}" text-anchor="middle" fill="${isLatest ? '#fde047' : '#fdba74'}" font-size="7.5" font-weight="800">${st.id}</text>
+            <circle cx="${pt.x}" cy="${pt.y}" r="${isLatest ? 6.8 : 5}" fill="${nodeFill}" stroke="${nodeStroke}" stroke-width="${isLatest ? 2.4 : 1.6}"/>
+            <text x="${pt.x}" y="${pt.y - 11}" text-anchor="middle" fill="${isLatest ? '#fde047' : '#fdba74'}" font-size="10" font-weight="800">${st.id}</text>
             ${nameSvg}
           </g>
         `;
@@ -1062,34 +1061,34 @@
 
         const nodeFill = isLatest ? '#e60012' : (isDrawn ? '#10b981' : '#0d2340');
         const nodeStroke = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#38bdf8');
-        const nameFill = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#cbd5e1');
+        const nameFill = isLatest ? '#fde047' : (isDrawn ? '#ffffff' : '#e2e8f0');
 
         stationsSvg += `
           <g>
-            ${isLatest ? `<circle cx="${pt.x}" cy="${pt.y}" r="8" fill="none" stroke="#fde047" stroke-width="2.5" class="map-pulse-ring"/>` : ''}
-            <circle cx="${pt.x}" cy="${pt.y}" r="${isLatest ? 6.2 : 4.5}" fill="${nodeFill}" stroke="${nodeStroke}" stroke-width="${isLatest ? 2.2 : 1.5}"/>
-            <text x="${pt.x}" y="${pt.y - 8}" text-anchor="middle" fill="${isLatest ? '#fde047' : '#7dd3fc'}" font-size="7.5" font-weight="800">${st.id}</text>
-            <text x="${pt.x}" y="${pt.y + 15}" text-anchor="middle" fill="${nameFill}" font-size="8.5" font-weight="${isDrawn || isLatest ? '900' : '600'}">${st.name}</text>
+            ${isLatest ? `<circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="none" stroke="#fde047" stroke-width="2.5" class="map-pulse-ring"/>` : ''}
+            <circle cx="${pt.x}" cy="${pt.y}" r="${isLatest ? 6.5 : 4.8}" fill="${nodeFill}" stroke="${nodeStroke}" stroke-width="${isLatest ? 2.2 : 1.5}"/>
+            <text x="${pt.x}" y="${pt.y - 10}" text-anchor="middle" fill="${isLatest ? '#fde047' : '#7dd3fc'}" font-size="10" font-weight="800">${st.id}</text>
+            <text x="${pt.x}" y="${pt.y + 22}" text-anchor="middle" fill="${nameFill}" font-size="14" font-weight="${isDrawn || isLatest ? '900' : '700'}">${st.name}</text>
           </g>
         `;
       });
 
       container.innerHTML = `
-        <svg viewBox="0 0 1040 490" class="w-full h-auto block select-none" role="img" aria-label="京急路線図 当選駅ステータス">
+        <svg viewBox="0 0 1120 620" class="w-full h-auto block select-none" role="img" aria-label="京急路線図 当選駅ステータス">
           <defs>
             <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#091526"/>
               <stop offset="100%" stop-color="#060d18"/>
             </linearGradient>
           </defs>
-          <rect x="0" y="0" width="1040" height="490" fill="url(#bgGrad)"/>
+          <rect x="0" y="0" width="1120" height="620" fill="url(#bgGrad)"/>
           ${linesSvg}
           ${legendSvg}
           ${stationsSvg}
         </svg>
       `;
     }
-
+    
     /* =========================================================
        7. 抽選ルーレット（幹事用）
     ========================================================== */
