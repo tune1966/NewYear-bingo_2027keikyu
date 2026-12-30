@@ -860,7 +860,7 @@
         ? state.drawnOrder[state.drawnOrder.length - 1]
         : null;
 
-      // 駅名拡大に合わせて縦方向の余白を広げた viewBox（viewBox: 0 0 1120 620）
+      // 駅名拡大に合わせて縦方向の余白を広げた viewBox（viewBox: 0 0 1160 620）
       const TRUNK_Y = 265;
       const TRUNK_CODES = [
         'KK01', 'KK02', 'KK03', 'KK04', 'KK05', 'KK06', 'KK07', 'KK08',
@@ -880,24 +880,27 @@
       // ゴール：KK37 横浜（最終駅KK36からさらに均等ピッチ分右へ配置）
       const goalCoord = { x: Math.round((END_X + STEP_X) * 10) / 10, y: TRUNK_Y };
 
-      // 空港線分岐（KK11京急蒲田から下へ折れ、KK12〜KK17へ）
+      // 空港線分岐（KK11京急蒲田から下へ折れ、カーブが水平になった位置以降にKK12〜KK17をオフセット配置）
+      const airBaseX = trunkCoords['KK11'].x;
+      const airCurveEndX = airBaseX + 20;
       const airportCoords = {
-        'KK12': { x: trunkCoords['KK11'].x, y: 475 },
-        'KK13': { x: trunkCoords['KK11'].x + 48, y: 475 },
-        'KK14': { x: trunkCoords['KK11'].x + 96, y: 475 },
-        'KK15': { x: trunkCoords['KK11'].x + 144, y: 475 },
-        'KK16': { x: trunkCoords['KK11'].x + 196, y: 475 },
-        'KK17': { x: trunkCoords['KK11'].x + 256, y: 475 }
+        'KK12': { x: airBaseX + 38, y: 475 },
+        'KK13': { x: airBaseX + 88, y: 475 },
+        'KK14': { x: airBaseX + 138, y: 475 },
+        'KK15': { x: airBaseX + 188, y: 475 },
+        'KK16': { x: airBaseX + 244, y: 475 },
+        'KK17': { x: airBaseX + 308, y: 475 }
       };
 
-      // 大師線分岐（KK20京急川崎から右下へ折れ、KK21〜KK26へ）
+      // 大師線分岐（KK20京急川崎のポイントから真下に折れ、KK21〜KK26へ）
+      const daiBaseX = trunkCoords['KK20'].x;
       const daishiCoords = {
-        'KK21': { x: trunkCoords['KK20'].x + 26, y: 345 },
-        'KK22': { x: trunkCoords['KK20'].x + 68, y: 345 },
-        'KK23': { x: trunkCoords['KK20'].x + 110, y: 345 },
-        'KK24': { x: trunkCoords['KK20'].x + 152, y: 345 },
-        'KK25': { x: trunkCoords['KK20'].x + 194, y: 345 },
-        'KK26': { x: trunkCoords['KK20'].x + 236, y: 345 }
+        'KK21': { x: daiBaseX + 24, y: 345 },
+        'KK22': { x: daiBaseX + 66, y: 345 },
+        'KK23': { x: daiBaseX + 108, y: 345 },
+        'KK24': { x: daiBaseX + 150, y: 345 },
+        'KK25': { x: daiBaseX + 192, y: 345 },
+        'KK26': { x: daiBaseX + 234, y: 345 }
       };
 
       const shortNames = {
@@ -925,13 +928,13 @@
         linesSvg += `<line x1="${START_X}" y1="${TRUNK_Y + dy}" x2="${goalCoord.x}" y2="${TRUNK_Y + dy}" stroke="${lineColors[idx]}" stroke-width="3.2" stroke-linecap="round"/>`;
       });
 
-      // 空港線：KK11京急蒲田から下へ降りてKK12〜KK17へ
-      const airPath = `M ${trunkCoords['KK11'].x} ${TRUNK_Y + 5} L ${trunkCoords['KK11'].x} 450 Q ${trunkCoords['KK11'].x} 475 ${airportCoords['KK12'].x + 14} 475 L ${airportCoords['KK17'].x} 475`;
+      // 空港線：KK11京急蒲田から下へ降りてカーブが水平になった先へKK12〜KK17を配置
+      const airPath = `M ${airBaseX} ${TRUNK_Y + 5} L ${airBaseX} 453 Q ${airBaseX} 475 ${airCurveEndX} 475 L ${airportCoords['KK17'].x} 475`;
       linesSvg += `<path d="${airPath}" fill="none" stroke="#f97316" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
       linesSvg += `<path d="${airPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>`;
 
-      // 大師線：KK20京急川崎から分岐してKK21〜KK26へ
-      const daiPath = `M ${trunkCoords['KK20'].x + 6} ${TRUNK_Y + 5} L ${trunkCoords['KK20'].x + 6} 325 Q ${trunkCoords['KK20'].x + 6} 345 ${daishiCoords['KK21'].x} 345 L ${daishiCoords['KK26'].x} 345`;
+      // 大師線：KK20京急川崎の駅ポイントから分岐してKK21〜KK26へ
+      const daiPath = `M ${daiBaseX} ${TRUNK_Y + 5} L ${daiBaseX} 325 Q ${daiBaseX} 345 ${daiBaseX + 20} 345 L ${daishiCoords['KK26'].x} 345`;
       linesSvg += `<path d="${daiPath}" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
 
       // 2. 路線図左下の凡例・路線ガイドエリア
@@ -1092,14 +1095,14 @@
       });
 
       container.innerHTML = `
-        <svg viewBox="0 0 1120 620" class="w-full h-auto block select-none" role="img" aria-label="京急路線図 当選駅ステータス">
+        <svg viewBox="0 0 1160 620" class="w-full h-auto block select-none" role="img" aria-label="京急路線図 当選駅ステータス">
           <defs>
             <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#091526"/>
               <stop offset="100%" stop-color="#060d18"/>
             </linearGradient>
           </defs>
-          <rect x="0" y="0" width="1120" height="620" fill="url(#bgGrad)"/>
+          <rect x="0" y="0" width="1160" height="620" fill="url(#bgGrad)"/>
           ${linesSvg}
           ${legendSvg}
           ${stationsSvg}
